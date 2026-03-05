@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Konkou Konesans | par Septa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--border:#2a2a3d;--accent:#f0c040;--accent2:#e05c3a;--accent3:#4ab8c8;--text:#f0ede8;--muted:#8888aa;--correct:#3fc87a;--wrong:#e05c3a;--radius:16px}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 20% 20%,rgba(240,192,64,.07) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 80% 80%,rgba(74,184,200,.06) 0%,transparent 60%),radial-gradient(ellipse 40% 60% at 60% 10%,rgba(224,92,58,.05) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .creator-bar{width:100%;background:rgba(240,192,64,.06);border-bottom:1px solid rgba(240,192,64,.15);padding:10px 20px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:.82rem;color:var(--muted);position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+    .creator-bar .av{width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0}
+    .creator-bar .av img{width:100%;height:100%;object-fit:cover}
+    .creator-bar .cn{color:var(--accent);font-weight:700;font-family:'Syne',sans-serif}
+    .container{position:relative;z-index:1;width:100%;max-width:720px;padding:24px 16px 80px}
+    header{text-align:center;padding:36px 0 28px}
+    .logo{font-family:'Syne',sans-serif;font-size:clamp(2rem,6vw,3.2rem);font-weight:800;letter-spacing:-1px;line-height:1}
+    .logo span:first-child{color:var(--accent)}.logo span:last-child{color:var(--text)}
+    .tagline{font-size:clamp(.85rem,2.5vw,1rem);color:var(--muted);margin-top:8px;font-weight:300;letter-spacing:.08em;text-transform:uppercase}
+    .screen{display:none;animation:fadeUp .4s ease}.screen.active{display:block}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .section-title{font-family:'Syne',sans-serif;font-size:clamp(1.1rem,3vw,1.4rem);font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+    .section-title::before{content:'';display:inline-block;width:4px;height:1.2em;background:var(--accent);border-radius:2px}
+    .category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+    .cat-btn{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:18px 14px;cursor:pointer;text-align:center;transition:all .2s;color:var(--text);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500}
+    .cat-btn .icon{font-size:1.8rem;display:block;margin-bottom:8px}
+    .cat-btn:hover,.cat-btn.selected{border-color:var(--accent);background:rgba(240,192,64,.08);transform:translateY(-2px);box-shadow:0 8px 24px rgba(240,192,64,.12)}
+    .cat-btn.selected{background:rgba(240,192,64,.12)}
+    .difficulty-row{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap}
+    .diff-btn{flex:1;min-width:90px;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--muted);font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.05em}
+    .diff-btn:hover{border-color:var(--accent3);color:var(--accent3)}
+    .diff-btn.selected{border-color:var(--accent3);color:var(--accent3);background:rgba(74,184,200,.1)}
+    .btn-primary{width:100%;padding:18px;background:var(--accent);color:#0a0a0f;border:none;border-radius:var(--radius);font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;cursor:pointer;letter-spacing:.04em;transition:all .2s;text-transform:uppercase}
+    .btn-primary:hover{background:#f8d060;transform:translateY(-2px);box-shadow:0 10px 30px rgba(240,192,64,.25)}
+    .btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+    .btn-secondary{padding:12px 24px;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:10px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s}
+    .btn-secondary:hover{border-color:var(--muted);color:var(--text)}
+    .quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:12px}
+    .progress-info{font-family:'Syne',sans-serif;font-size:.85rem;color:var(--muted);font-weight:600;white-space:nowrap}
+    .progress-info span{color:var(--accent)}
+    .progress-bar{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+    .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .5s ease}
+    .score-badge{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--accent3);background:rgba(74,184,200,.1);border:1px solid rgba(74,184,200,.25);padding:5px 12px;border-radius:20px;white-space:nowrap}
+    .timer-wrap{display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+    .timer-ring{position:relative;width:60px;height:60px}
+    .timer-ring svg{transform:rotate(-90deg)}
+    .timer-ring circle{fill:none;stroke-width:4}
+    .timer-ring .bg{stroke:var(--border)}
+    .timer-ring .tp{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+    .timer-ring .urg{stroke:var(--wrong)}
+    .timer-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700}
+    .question-card{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:clamp(20px,5vw,32px);margin-bottom:20px}
+    .q-meta{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;font-weight:500}
+    .q-meta .ct{color:var(--accent);background:rgba(240,192,64,.1);padding:3px 10px;border-radius:20px;margin-right:8px}
+    .question-text{font-family:'Syne',sans-serif;font-size:clamp(1rem,3.5vw,1.25rem);font-weight:600;line-height:1.5;color:var(--text)}
+    .options-list{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+    .option-btn{background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:16px 20px;cursor:pointer;text-align:left;color:var(--text);font-family:'Outfit',sans-serif;font-size:clamp(.9rem,2.5vw,1rem);font-weight:400;transition:all .2s;display:flex;align-items:center;gap:14px;line-height:1.4}
+    .ol{min-width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;flex-shrink:0;transition:all .2s}
+    .option-btn:hover:not(:disabled){border-color:var(--accent);background:rgba(240,192,64,.06);transform:translateX(4px)}
+    .option-btn:hover:not(:disabled) .ol{background:var(--accent);color:#0a0a0f;border-color:var(--accent)}
+    .option-btn.correct{border-color:var(--correct);background:rgba(63,200,122,.1)}
+    .option-btn.correct .ol{background:var(--correct);color:#0a0a0f;border-color:var(--correct)}
+    .option-btn.wrong{border-color:var(--wrong);background:rgba(224,92,58,.08)}
+    .option-btn.wrong .ol{background:var(--wrong);color:#fff;border-color:var(--wrong)}
+    .option-btn:disabled{cursor:not-allowed}
+    .feedback-bar{display:none;padding:14px 20px;border-radius:12px;font-size:.9rem;font-weight:500;margin-bottom:20px;animation:fadeUp .3s ease}
+    .feedback-bar.show{display:flex;align-items:center;gap:10px}
+    .feedback-bar.correct{background:rgba(63,200,122,.12);border:1px solid rgba(63,200,122,.3);color:var(--correct)}
+    .feedback-bar.wrong{background:rgba(224,92,58,.1);border:1px solid rgba(224,92,58,.25);color:var(--accent2)}
+    .next-btn{width:100%;padding:16px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;cursor:pointer;letter-spacing:.04em;transition:all .2s;display:none;text-transform:uppercase}
+    .next-btn.show{display:block}
+    .next-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .results-wrap{text-align:center}
+    .result-ring{position:relative;width:160px;height:160px;margin:0 auto 28px}
+    .result-ring svg{transform:rotate(-90deg)}
+    .result-ring circle{fill:none;stroke-width:10}
+    .result-ring .bg{stroke:var(--border)}
+    .result-ring .prog{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1.5s ease}
+    .result-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .result-pct{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;color:var(--accent)}
+    .result-label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+    .result-title{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800;margin-bottom:10px}
+    .result-sub{color:var(--muted);font-size:1rem;margin-bottom:32px}
+    .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+    .stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 10px;text-align:center}
+    .stat-val{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;display:block}
+    .stat-key{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+    .stat-box:nth-child(1) .stat-val{color:var(--correct)}.stat-box:nth-child(2) .stat-val{color:var(--wrong)}.stat-box:nth-child(3) .stat-val{color:var(--accent3)}
+    .result-buttons{display:flex;flex-direction:column;gap:10px}
+    .leaderboard-list{margin-bottom:24px}
+    .lb-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:8px}
+    .lb-item.top{border-color:rgba(240,192,64,.35);background:rgba(240,192,64,.05)}
+    .lb-rank{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--muted);min-width:28px;text-align:center}
+    .lb-rank.gold{color:#f0c040}.lb-rank.silver{color:#c0c0c0}.lb-rank.bronze{color:#cd7f32}
+    .lb-info{flex:1}.lb-name{font-weight:600;font-size:.95rem}.lb-meta{font-size:.75rem;color:var(--muted);margin-top:2px}
+    .lb-score{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);font-size:.95rem}
+    .lb-empty{text-align:center;color:var(--muted);padding:32px;font-size:.9rem}
+    .name-input-wrap{margin-bottom:24px}
+    .name-input-wrap label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:.08em}
+    .name-input{width:100%;padding:14px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:1rem;outline:none;transition:border-color .2s}
+    .name-input:focus{border-color:var(--accent)}.name-input::placeholder{color:var(--muted)}
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:12px 24px;border-radius:30px;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:600;z-index:1000;transition:transform .3s ease;white-space:nowrap}
+    .toast.show{transform:translateX(-50%) translateY(0)}
+    .nav-tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:24px}
+    .nav-tab{flex:1;padding:10px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.05em}
+    .nav-tab.active{background:var(--accent);color:#0a0a0f}
+    .refresh-btn{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;font-size:.8rem;cursor:pointer;font-family:'Outfit',sans-serif;transition:all .2s;margin-bottom:16px}
+    .refresh-btn:hover{border-color:var(--accent3);color:var(--accent3)}
+    @media(max-width:480px){.category-grid{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+
+<div class="creator-bar">
+  <div class="av"><img src="https://ui-avatars.com/api/?name=Septa&background=f0c040&color=0a0a0f&bold=true&size=56" alt="Septa"/></div>
+  <span>Kreye pa <span class="cn">Septa</span></span>
+</div>
+
+<div class="container">
+  <header>
+    <div class="logo"><span>KONKOU</span> <span>KONESANS</span></div>
+    <p class="tagline">Teste konesans ou sou tout sijè</p>
+  </header>
+
+  <div id="s0" class="screen active">
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="_t('p')">🎮 Jwe</button>
+      <button class="nav-tab" onclick="_t('l')">🏆 Klasman</button>
+    </div>
+
+    <div id="pTab">
+      <div class="name-input-wrap">
+        <label>Non ou</label>
+        <input type="text" class="name-input" id="pName" placeholder="Ekri non ou..." maxlength="30"/>
+      </div>
+      <p class="section-title">Chwazi yon Kategori</p>
+      <div class="category-grid" id="catGrid"></div>
+      <p class="section-title">Nivo Difikilte</p>
+      <div class="difficulty-row">
+        <button class="diff-btn selected" data-d="easy" onclick="_d(this)">Fasil</button>
+        <button class="diff-btn" data-d="medium" onclick="_d(this)">Mwayen</button>
+        <button class="diff-btn" data-d="hard" onclick="_d(this)">Difisil</button>
+      </div>
+      <button class="btn-primary" onclick="_go()">Kòmanse Jwèt →</button>
+    </div>
+
+    <div id="lTab" style="display:none">
+      <p class="section-title">🌍 Top Jwè Mondyal</p>
+      <button class="refresh-btn" onclick="_rl()">↻ Rafraîchi</button>
+      <div class="leaderboard-list" id="lbList"><div class="lb-empty">Chajman...</div></div>
+    </div>
+  </div>
+
+  <div id="s1" class="screen">
+    <div class="quiz-header">
+      <div class="progress-info">Kesyon <span id="qN">1</span>/<span id="qT">10</span></div>
+      <div class="progress-bar"><div class="progress-fill" id="qPF"></div></div>
+      <div class="score-badge">⭐ <span id="qS">0</span></div>
+    </div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="60" height="60" viewBox="0 0 60 60">
+          <circle class="bg" cx="30" cy="30" r="26"/>
+          <circle class="tp" id="tC" cx="30" cy="30" r="26" stroke-dasharray="163.4" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="tN">20</div>
+      </div>
+    </div>
+    <div class="question-card">
+      <div class="q-meta"><span class="ct" id="qCat"></span><span id="qDf"></span></div>
+      <p class="question-text" id="qTxt">Chajman...</p>
+    </div>
+    <div class="options-list" id="optL"></div>
+    <div class="feedback-bar" id="fbBar"></div>
+    <button class="next-btn" id="nBtn" onclick="_nx()">Pwochen Kesyon →</button>
+  </div>
+
+  <div id="s2" class="screen">
+    <div class="results-wrap">
+      <div class="result-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="bg" cx="80" cy="80" r="70"/>
+          <circle class="prog" id="rC" cx="80" cy="80" r="70" stroke-dasharray="439.8" stroke-dashoffset="439.8"/>
+        </svg>
+        <div class="result-center">
+          <span class="result-pct" id="rPct">0%</span>
+          <span class="result-label">Nòt</span>
+        </div>
+      </div>
+      <div class="result-title" id="rTit">Bravo!</div>
+      <p class="result-sub" id="rSub">Ou fini jwèt la</p>
+      <div class="stats-grid">
+        <div class="stat-box"><span class="stat-val" id="sCor">0</span><div class="stat-key">✅ Bon</div></div>
+        <div class="stat-box"><span class="stat-val" id="sWrg">0</span><div class="stat-key">❌ Mal</div></div>
+        <div class="stat-box"><span class="stat-val" id="sTim">0s</span><div class="stat-key">⏱ Tan</div></div>
+      </div>
+      <div class="result-buttons">
+        <button class="btn-primary" onclick="_go()">🔄 Jwe Ankò</button>
+        <button class="btn-secondary" onclick="_home()" style="width:100%">← Retounen Lakay</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="_toast"></div>
+
+<script>
+// ── KATEGORI (non sèlman — kesyon yo sou sèvè) ────────────────────────────────
+const _C=[
+  {i:'geo',l:'Jewografi',e:'🌍'},{i:'sci',l:'Syans',e:'🔬'},
+  {i:'hist',l:'Istwa',e:'📜'},{i:'sport',l:'Espò',e:'⚽'},
+  {i:'tech',l:'Teknoloji',e:'💻'},{i:'art',l:'Kiltirèl',e:'🎨'},
+  {i:'math',l:'Matematik',e:'➕'},{i:'food',l:'Manje',e:'🍽️'},
+  {i:'animals',l:'Bèt',e:'🐘'},{i:'haiti',l:'Ayiti',e:'🇭🇹'},
+];
+const _DM={easy:'Fasil',medium:'Mwayen',hard:'Difisil'};
+
+// ── ETAT ──────────────────────────────────────────────────────────────────────
+let _x={cat:null,dif:'easy',tok:null,tot:0,cur:0,scr:0,ok:0,ko:0,t0:0,ti:null,tl:0,ans:false};
+
+// ── TABS ──────────────────────────────────────────────────────────────────────
+function _t(v){
+  document.getElementById('pTab').style.display=v==='p'?'block':'none';
+  document.getElementById('lTab').style.display=v==='l'?'block':'none';
+  document.querySelectorAll('.nav-tab').forEach((b,i)=>b.classList.toggle('active',(i===0&&v==='p')||(i===1&&v==='l')));
+  if(v==='l') _rl();
+}
+
+// ── INIT KATEGORI ─────────────────────────────────────────────────────────────
+(function(){
+  document.getElementById('catGrid').innerHTML=_C.map(c=>
+    `<button class="cat-btn" data-i="${c.i}" onclick="_sc(this,'${c.i}')">
+      <span class="icon">${c.e}</span>${c.l}</button>`).join('');
+  _sc(document.querySelector('[data-i="haiti"]'),'haiti');
+})();
+
+function _sc(el,id){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');_x.cat=id;
+}
+function _d(el){
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');_x.dif=el.dataset.d;
+}
+
+// ── KÒMANSE ───────────────────────────────────────────────────────────────────
+async function _go(){
+  const nm=document.getElementById('pName').value.trim();
+  if(!nm){_msg('Tanpri ekri non ou!');return;}
+  if(!_x.cat){_msg('Chwazi yon kategori!');return;}
+  try{
+    const r=await fetch('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:nm,category:_x.cat,difficulty:_x.dif})});
+    const d=await r.json();
+    if(d.error){_msg(d.error);return;}
+    _x.tok=d.token;_x.tot=d.total;_x.cur=1;
+    _x.scr=0;_x.ok=0;_x.ko=0;_x.t0=Date.now();_x.ans=false;
+    _ss('s1');
+    _lq(d.question,d.q_num,d.total);
+    _st();
+  }catch(e){_msg('Erè koneksyon. Eseye ankò.');}
+}
+
+// ── CHAJE KESYON ──────────────────────────────────────────────────────────────
+function _lq(q,num,tot){
+  document.getElementById('qN').textContent=num;
+  document.getElementById('qT').textContent=tot;
+  document.getElementById('qPF').style.width=`${((num-1)/tot)*100}%`;
+  document.getElementById('qS').textContent=_x.scr;
+  const cm=_C.find(c=>c.i===_x.cat);
+  document.getElementById('qCat').textContent=cm?`${cm.e} ${cm.l}`:'';
+  document.getElementById('qDf').textContent=_DM[_x.dif]||'';
+  document.getElementById('qTxt').textContent=q.q;
+  const _L=['A','B','C','D'];
+  document.getElementById('optL').innerHTML=q.opts.map((o,i)=>
+    `<button class="option-btn" onclick="_ans(this,${i})">
+      <span class="ol">${_L[i]}</span><span>${o}</span></button>`).join('');
+  document.getElementById('fbBar').className='feedback-bar';
+  document.getElementById('nBtn').className='next-btn';
+  _x.ans=false;
+}
+
+// ── TIMER ─────────────────────────────────────────────────────────────────────
+function _st(){
+  clearInterval(_x.ti);
+  const mx=_x.dif==='hard'?15:_x.dif==='medium'?20:25;
+  _x.tl=mx;
+  function tk(){
+    const c=document.getElementById('tC'),n=document.getElementById('tN');
+    if(!c)return;
+    c.style.strokeDashoffset=163.4*(1-_x.tl/mx);
+    n.textContent=_x.tl;
+    c.className=_x.tl<=5?'tp urg':'tp';
+    if(_x.tl<=0){clearInterval(_x.ti);if(!_x.ans)_tu();}
+    _x.tl--;
+  }
+  tk();_x.ti=setInterval(tk,1000);
+}
+
+function _tu(){
+  _x.ans=true;_x.ko++;
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  _fb(false,'Tan ou fini! ⏰');
+  document.getElementById('nBtn').className='next-btn show';
+}
+
+// ── REPONS ────────────────────────────────────────────────────────────────────
+async function _ans(el,idx){
+  if(_x.ans)return;
+  _x.ans=true;
+  clearInterval(_x.ti);
+  document.querySelectorAll('.option-btn').forEach(b=>b.disabled=true);
+  try{
+    const r=await fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token:_x.tok,answer:idx})});
+    const d=await r.json();
+    // Montre bon/move repons
+    document.querySelectorAll('.option-btn').forEach((b,i)=>{
+      if(i===d.correct_answer)b.classList.add('correct');
+      else if(i===idx&&!d.correct)b.classList.add('wrong');
+    });
+    _x.scr=d.score;
+    if(d.correct)_x.ok++;else _x.ko++;
+    _fb(d.correct,d.correct?`Ekselan! +${d.pts} pwen 🎉`:`Repons kòrèk: ${d.correct_text}`);
+    document.getElementById('nBtn').className='next-btn show';
+    document.getElementById('qS').textContent=_x.scr;
+    if(d.done){
+      document.getElementById('nBtn').textContent='Wè Rezilta →';
+      document.getElementById('nBtn').onclick=()=>_fin(d.total);
+    } else {
+      _x._nq=d.question;_x._nn=d.q_num;_x._nt=d.total;
+    }
+  }catch(e){_fb(false,'Erè. Eseye ankò.');}
+}
+
+function _nx(){
+  if(_x._nq){_lq(_x._nq,_x._nn,_x._nt);_x._nq=null;_st();}
+}
+
+// ── REZILTA ───────────────────────────────────────────────────────────────────
+async function _fin(tot){
+  clearInterval(_x.ti);
+  const el=Math.round((Date.now()-_x.t0)/1000);
+  try{
+    await fetch('/api/finish',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({token:_x.tok,time_elapsed:el})});
+  }catch(e){}
+  const pct=Math.round((_x.ok/(tot||_x.tot))*100);
+  document.getElementById('sCor').textContent=_x.ok;
+  document.getElementById('sWrg').textContent=_x.ko;
+  document.getElementById('sTim').textContent=el+'s';
+  document.getElementById('rPct').textContent=pct+'%';
+  const _titles=[[90,'🏆 Jeni!','Ou ekselan! Pa gen moun ki ka bat ou.'],[70,'🌟 Bravo!','Ou fè yon trè bon pèfòmans!'],[50,'👍 Pa mal!','Kontinye pratike, ou pral vin miyò.'],[0,'📚 Aprann!','Pa dekouraje, lekti ap ede ou.']];
+  const [,ti,su]=_titles.find(([t])=>pct>=t);
+  document.getElementById('rTit').textContent=ti;
+  document.getElementById('rSub').textContent=su;
+  _ss('s2');
+  setTimeout(()=>{document.getElementById('rC').style.strokeDashoffset=439.8*(1-pct/100);},100);
+}
+
+function _home(){clearInterval(_x.ti);_ss('s0');}
+
+// ── LEADERBOARD ───────────────────────────────────────────────────────────────
+async function _rl(){
+  const el=document.getElementById('lbList');
+  el.innerHTML='<div class="lb-empty">⏳ Chajman...</div>';
+  try{
+    const r=await fetch('/api/leaderboard');
+    const lb=await r.json();
+    if(!lb.length){el.innerHTML='<div class="lb-empty">Pa gen ankò jwè. Kòmanse jwe!</div>';return;}
+    const rc=['gold','silver','bronze'];
+    const cm={};_C.forEach(c=>cm[c.i]=c.l);
+    el.innerHTML=lb.map((e,i)=>`
+      <div class="lb-item ${i<3?'top':''}">
+        <div class="lb-rank ${rc[i]||''}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1}</div>
+        <div class="lb-info">
+          <div class="lb-name">${_e(e.name)}</div>
+          <div class="lb-meta">${cm[e.category]||e.category} · ${_DM[e.difficulty]||e.difficulty}</div>
+        </div>
+        <div class="lb-score">${e.score} pwen</div>
+      </div>`).join('');
+  }catch(err){el.innerHTML='<div class="lb-empty">Pa ka chaje klasman.</div>';}
+}
+
+// ── UTIL ──────────────────────────────────────────────────────────────────────
+function _fb(ok,msg){
+  const b=document.getElementById('fbBar');
+  b.className=`feedback-bar show ${ok?'correct':'wrong'}`;
+  b.innerHTML=`<span>${ok?'✅':'❌'}</span><span>${msg}</span>`;
+}
+function _ss(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function _msg(m){
+  const t=document.getElementById('_toast');
+  t.textContent=m;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function _e(s){return String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));}
+</script>
+</body>
+</html>
